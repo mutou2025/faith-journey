@@ -1,7 +1,9 @@
 import type { ChapterNote } from './types';
+import { pastorGroup2 } from './pastor-group2';
 
 const note: ChapterNote = {
   n: 10,
+  pastor: pastorGroup2,
   summary:
     '教会蒙召宣告神的国，也要成为神国的记号。基督差遣教会作他的见证、使万民作门徒。教会用言语和行动作见证：传福音、呼召悔改、宣告和平、释放受压的，也活出与周围不同的生活，像山上的城。',
   overview: [
