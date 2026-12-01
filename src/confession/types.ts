@@ -14,5 +14,14 @@ export type ChapterNote = {
   questions: string[];
   hope?: V;
   next?: string;
+  pastor?: PastorStudy; // 和牧师一起学习时，牧师针对提问给的经文
+};
+
+export type PastorStudy = {
+  date: string;
+  title: string;
+  intro: string;
+  questions?: string[];
+  verses: (V & { note?: string })[];
 };
 

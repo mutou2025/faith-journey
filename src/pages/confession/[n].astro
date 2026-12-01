@@ -27,6 +27,7 @@ const prevDone = prevCh && notes.some((x) => x.n === prevCh.n);
       {!ch.confirmed && <p class="small-note">中文章名为暂译，以纸本书为准。</p>}
       <p class="lead">{note.summary}</p>
       <nav class="jump" aria-label="跳到">
+        {note.pastor && <a href="#pastor">和牧师一起学</a>}
         <a href="#text">{note.excerpt ? '原文摘录' : '本章内容'}</a>
         <a href="#points">要点</a>
         <a href="#verses">章末经文</a>
@@ -37,6 +38,21 @@ const prevDone = prevCh && notes.some((x) => x.n === prevCh.n);
   </header>
 
   <div class="wrap conf">
+    {note.pastor && (
+      <section class="section pastor" id="pastor">
+        <div class="section-head"><div><span class="sp-label">{note.pastor.date}</span><h2>{note.pastor.title}</h2><p>{note.pastor.intro}</p></div></div>
+        {note.pastor.questions && note.pastor.questions.length > 0 && (
+          <><h3 class="sub">我的问题</h3><ol class="qs">{note.pastor.questions.map((q) => <li>{q}</li>)}</ol></>
+        )}
+        <h3 class="sub">牧师给的经文</h3>
+        {note.pastor.verses.map((v) => (
+          <div class="pv">
+            {v.note && <p class="small-note">{v.note}</p>}
+            <Verse zh={v.zh} en={v.en} ref={`${v.ref} · 和合本 / NLT`} />
+          </div>
+        ))}
+      </section>
+    )}
     {note.excerpt && (
       <section class="section" id="text">
         <div class="section-head"><div><h2>原文摘录</h2></div></div>
@@ -158,6 +174,8 @@ const prevDone = prevCh && notes.some((x) => x.n === prevCh.n);
   .fn .verse-card { margin: 10px 0; }
   .qs { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; line-height: 1.85; }
   .hope { margin-top: 28px; }
+  .pv { margin-top: 14px; }
+  .pv .small-note { margin: 0 0 6px; }
   .sp-label { display: inline-block; font-size: 0.78rem; font-weight: 600; color: var(--accent); letter-spacing: 0.04em; }
   .next { padding: 20px 22px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); }
   .next p { margin: 0 0 12px; }

@@ -1,7 +1,9 @@
 import type { ChapterNote } from './types';
+import { pastorGroup2 } from './pastor-group2';
 
 const note: ChapterNote = {
   n: 9,
+  pastor: pastorGroup2,
   summary:
     '教会是凭信心接受神救恩之人的聚集，是门徒组成的新群体，被差遣去宣告神的国，也是神国盼望的预尝。教会由圣灵建立和维持，是神的家、基督的身体，不靠政府的权力，而是靠圣灵。',
   overview: [
