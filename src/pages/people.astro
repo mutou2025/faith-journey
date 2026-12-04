@@ -1,0 +1,253 @@
+---
+import Base from '../layouts/Base.astro';
+import { PEOPLE, ERA_LIST, GOOD_TRAITS, WEAK_TRAITS, TRAIT_HINT, JESUS, keyRef } from '../people';
+import { quote, refLink } from '../bible/quote';
+import { parseRef } from '../bible/ref';
+
+const pretty = (ref: string) => {
+  const r = parseRef(ref);
+  if (!r) throw new Error(`无法解析经文出处：${ref}`);
+  return `${r.book.abbr}${r.chapter}:${r.verse}${r.verseEnd ? `-${r.verseEnd}` : ''}`;
+};
+// 构建时检查每个出处都在和合本里找得到
+for (const p of PEOPLE) for (const r of p.refs) quote(r);
+
+const people = PEOPLE.map((p) => ({ ...p, key: quote(keyRef(p)) }));
+const goodCount = Object.fromEntries(GOOD_TRAITS.map((t) => [t, PEOPLE.filter((p) => p.traits.includes(t)).length]));
+const nameCount = PEOPLE.filter((p) => p.name).length;
+const isWeak = (t: string) => (WEAK_TRAITS as readonly string[]).includes(t);
+---
+<Base
+  title="圣经人物性格简介：按品格找人物，也可作起名参考"
+  description={`圣经里 ${PEOPLE.length} 位有事迹的人物：中英文名、名字含义、性格特点、一句话事迹和和合本出处。可以按坚定、慈悲、感恩、豁达等品格筛选，也标出了常用作英文名的人物。`}
+  keywords={['圣经人物', '圣经人物性格', '圣经人物简介', '圣经英文名', '圣经名字含义', '基督徒起名', '圣经名字']}
+>
+  <header class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">People of the Bible</span>
+      <h1>圣经人物性格简介</h1>
+      <p class="lead">圣经里有名字的人有三千多位，大多只在家谱或名单里出现一次。这里收录了 {PEOPLE.length} 位有事迹、看得出性格的人物，每人写下中英文名、名字的意思、性格和一句话故事。点品格就能找到有这种品格的人，也可以拿来给孩子挑一个圣经名字。</p>
+      <nav class="jump" aria-label="跳到">
+        <a href="#finder">按品格找人物</a>
+        <a href="#naming">起名小提示</a>
+        {ERA_LIST.map((e) => <a href={`#${e.id}`}>{e.title}</a>)}
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap ppl">
+    <section class="jesus">
+      <p class="j-label">所有美好品格最完全的榜样</p>
+      <h2>{JESUS.zh}<span>{JESUS.en}</span></h2>
+      <p class="j-mean">{JESUS.meaning}</p>
+      <p>{JESUS.story}</p>
+      <p class="refs">{JESUS.refs.map((r) => <a href={refLink(r)}>{pretty(r)}</a>)}</p>
+    </section>
+
+    <section class="finder" id="finder">
+      <h2>按品格找人物</h2>
+      <p class="hint">可以多选。选了几个品格，就把符合得最多的人排在最前面。</p>
+      <div class="chips" role="group" aria-label="美好的品格">
+        {GOOD_TRAITS.map((t) => (
+          <button type="button" class="chip" data-t={t} aria-pressed="false" title={TRAIT_HINT[t]}>{t}<small>{goodCount[t]}</small></button>
+        ))}
+      </div>
+      <details class="weak-box">
+        <summary>也看看人的软弱（鉴戒）</summary>
+        <div class="chips" role="group" aria-label="软弱">
+          {WEAK_TRAITS.map((t) => <button type="button" class="chip weak" data-t={t} aria-pressed="false">{t}</button>)}
+        </div>
+      </details>
+      <div class="row">
+        <input type="search" id="q" placeholder="搜名字或故事，如 Joshua、饶恕" aria-label="搜索人物" />
+        <select id="nm" aria-label="起名筛选">
+          <option value="">全部人物</option>
+          <option value="m">常用英文名 · 男孩</option>
+          <option value="f">常用英文名 · 女孩</option>
+        </select>
+      </div>
+      <dl class="tl">
+        {Object.entries(TRAIT_HINT).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <p class="status" id="status" aria-live="polite"></p>
+      <button type="button" class="btn ghost small" id="reset" hidden>清除筛选</button>
+    </section>
+
+    <div class="list" id="list">
+      {ERA_LIST.map((e) => (
+        <>
+          <h2 class="era" id={e.id}>{e.title}<small>{e.span}</small></h2>
+          {people.filter((p) => p.era === e.id).map((p) => (
+            <article
+              class:list={['card', { warn: p.warn }]}
+              data-traits={p.traits.join(' ')}
+              data-sex={p.name ? p.sex : ''}
+              data-text={`${p.zh} ${p.en} ${p.meaning} ${p.story} ${p.traits.join(' ')}`.toLowerCase()}
+            >
+              <header>
+                <h3>{p.zh}</h3>
+                <span class="en">{p.en}</span>
+                {p.name && <span class="badge">{p.sex === 'f' ? '女孩名' : p.sex === 'g' ? '常用英文名' : '男孩名'}</span>}
+                {p.warn && <span class="badge w">鉴戒</span>}
+                <span class="score" hidden></span>
+              </header>
+              {p.meaning && <p class="mean">名字的意思：{p.meaning}</p>}
+              {p.traits.length > 0 && (
+                <p class="tr">{p.traits.map((t) => <span class:list={['t', { weak: isWeak(t) }]}>{t}</span>)}</p>
+              )}
+              <p class="story">{p.story}</p>
+              <details class="key">
+                <summary>关键经文</summary>
+                <blockquote>{p.key.zh}<cite><a href={p.key.href}>{p.key.ref}</a></cite></blockquote>
+              </details>
+              <p class="refs">{p.refs.map((r) => <a href={refLink(r)}>{pretty(r)}</a>)}</p>
+            </article>
+          ))}
+        </>
+      ))}
+      <p class="empty" id="empty" hidden>没有找到符合的人物，换个品格或关键词试试。</p>
+    </div>
+
+    <section class="naming" id="naming">
+      <h2>想从圣经里起一个名字？</h2>
+      <ol>
+        <li><b>先想品格，再找人物。</b>在上面点你盼望孩子有的品格（可以多选），排在前面的人物同时有好几样。也可以只看“常用英文名”，一共 {nameCount} 位。</li>
+        <li><b>读完整的故事。</b>名字好听不等于人物是榜样，有些人既有信心也有大失败（比如参孙、所罗门）。点“关键经文”和出处，读一读原文。</li>
+        <li><b>看名字本身的意思。</b>很多希伯来名字本身就是一句信仰告白，例如约书亚（耶和华是拯救）、撒母耳（神听了祷告）、约拿单（耶和华所赐）。</li>
+        <li><b>看英文的读法和拼写。</b>同一个人物常有不同拼法（Jonathan / Johnathan，Elijah / Elias），也可以留意它在中文名、英文名里叫起来顺不顺口。</li>
+        <li><b>名字只是开始。</b>最好的祝福，是孩子将来自己认识这些人物背后的神。</li>
+      </ol>
+      <p class="note">名字的意思采用常见解释，有些名字学者有不同说法，标了“一说”。性格是根据经文里的事迹归纳的，方便查找，不是对一个人的全部评价。</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ppl { margin-top: 24px; max-width: 860px; }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .jump a { font-size: 0.85rem; padding: 5px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--text); }
+  .jesus { padding: 22px 24px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+  .jesus h2 { font-family: var(--serif); margin: 4px 0 0; font-size: 1.6rem; }
+  .jesus h2 span { font-family: inherit; font-size: 0.95rem; color: var(--muted); font-style: italic; margin-left: 10px; font-weight: 400; }
+  .jesus p { line-height: 1.85; margin: 8px 0 0; }
+  .j-label { font-size: 0.82rem; color: var(--accent); font-weight: 600; margin: 0 !important; }
+  .j-mean { color: var(--muted); font-size: 0.92rem; margin-top: 2px !important; }
+
+  .finder { margin-top: 28px; padding: 20px 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); scroll-margin-top: 70px; }
+  .finder h2 { margin: 0; font-size: 1.3rem; }
+  .hint { margin: 6px 0 14px; color: var(--muted); font-size: 0.92rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font: inherit; font-size: 0.95rem; cursor: pointer; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); display: inline-flex; align-items: baseline; gap: 5px; }
+  .chip small { font-size: 0.72rem; color: var(--muted); }
+  .chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip[aria-pressed='true'] small { color: #fff; opacity: 0.85; }
+  .chip.weak[aria-pressed='true'] { background: #57534e; border-color: #57534e; }
+  .weak-box { margin-top: 12px; }
+  .weak-box summary { cursor: pointer; font-size: 0.9rem; color: var(--muted); margin-bottom: 10px; }
+  .row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .row input, .row select { font: inherit; font-size: 16px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg, var(--surface)); color: var(--text); }
+  .row input { flex: 1 1 220px; min-width: 0; }
+  .row select { flex: 0 1 auto; }
+  .tl { margin: 14px 0 0; display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+  .tl div { display: flex; gap: 8px; }
+  .tl dt { font-weight: 600; color: var(--text); min-width: 2.5em; }
+  .tl dd { margin: 0; }
+  .status { margin: 12px 0 0; font-weight: 600; min-height: 1em; }
+  .status:empty { display: none; }
+  #reset { margin-top: 8px; }
+
+  .list { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+  .era { margin: 22px 0 2px; font-size: 1.35rem; scroll-margin-top: 70px; }
+  .era small { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .card { padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .card.warn { background: var(--surface-2); }
+  .card header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .card h3 { margin: 0; font-family: var(--serif); font-size: 1.25rem; }
+  .en { color: var(--muted); font-style: italic; }
+  .badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .badge.w { background: var(--line); color: var(--muted); }
+  .score { margin-left: auto; font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+  .mean { margin: 6px 0 0; font-size: 0.88rem; color: var(--muted); }
+  .tr { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .t { font-size: 0.8rem; padding: 2px 9px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+  .t.weak { background: var(--surface-2); color: var(--muted); border: 1px dashed var(--line); }
+  .t.hit { background: var(--accent); color: #fff; }
+  .story { margin: 10px 0 0; line-height: 1.85; }
+  .key { margin-top: 8px; }
+  .key summary { cursor: pointer; font-size: 0.88rem; color: var(--accent); }
+  .key blockquote { margin: 8px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 10px 10px 0; font-family: var(--serif); line-height: 1.85; }
+  .key cite { display: block; font-style: normal; font-family: var(--sans, inherit); font-size: 0.82rem; margin-top: 4px; }
+  .refs { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 0 0; font-size: 0.85rem; }
+  .refs a { text-decoration: none; }
+  .empty { color: var(--muted); text-align: center; padding: 24px; }
+
+  .naming { margin-top: 36px; padding: 22px 24px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); scroll-margin-top: 70px; }
+  .naming h2 { margin: 0 0 8px; font-size: 1.3rem; }
+  .naming li { line-height: 1.85; margin: 8px 0; }
+  .note { font-size: 0.85rem; color: var(--muted); line-height: 1.7; margin: 12px 0 0; }
+  @media (max-width: 640px) {
+    .finder, .naming, .jesus { padding: 18px 16px; }
+    .card { padding: 14px 14px; }
+  }
+</style>
+
+<script>
+  const list = document.getElementById('list')!;
+  const cards = [...list.querySelectorAll<HTMLElement>('.card')];
+  const eras = [...list.querySelectorAll<HTMLElement>('.era')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const q = document.getElementById('q') as HTMLInputElement;
+  const nm = document.getElementById('nm') as HTMLSelectElement;
+  const status = document.getElementById('status')!;
+  const empty = document.getElementById('empty')!;
+  const reset = document.getElementById('reset')!;
+
+  function apply() {
+    const sel = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.t!);
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const sex = nm.value;
+    const active = sel.length > 0 || words.length > 0 || !!sex;
+    let shown = 0;
+    cards.forEach((c, i) => {
+      const traits = (c.dataset.traits || '').split(' ').filter(Boolean);
+      const score = sel.filter((t) => traits.includes(t)).length;
+      const okT = sel.length === 0 || score > 0;
+      const okQ = words.every((w) => c.dataset.text!.includes(w));
+      const okS = !sex || c.dataset.sex === sex || (c.dataset.sex === 'g' && !!sex);
+      const ok = okT && okQ && okS;
+      c.hidden = !ok;
+      if (ok) shown++;
+      c.style.order = active ? String((sel.length - score) * 1000 + i) : '';
+      const sc = c.querySelector<HTMLElement>('.score')!;
+      sc.hidden = !(sel.length > 1 && score > 0);
+      sc.textContent = `符合 ${score}/${sel.length}`;
+      c.querySelectorAll<HTMLElement>('.t').forEach((t) => t.classList.toggle('hit', sel.includes(t.textContent!)));
+    });
+    eras.forEach((e) => (e.hidden = active));
+    empty.hidden = shown > 0;
+    status.textContent = active ? `找到 ${shown} 位人物${sel.length > 1 ? '，符合得越多越靠前' : ''}` : '';
+    reset.hidden = !active;
+  }
+
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      apply();
+    }),
+  );
+  q.addEventListener('input', apply);
+  nm.addEventListener('change', apply);
+  reset.addEventListener('click', () => {
+    chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    q.value = '';
+    nm.value = '';
+    apply();
+  });
+  // 支持 /people/?t=坚定,慈悲 直接带筛选
+  const pre = new URLSearchParams(location.search).get('t');
+  if (pre) {
+    const want = pre.split(/[,，\s]+/);
+    chips.forEach((c) => want.includes(c.dataset.t!) && c.setAttribute('aria-pressed', 'true'));
+    apply();
+  }
+</script>
