@@ -29,20 +29,22 @@ const isWeak = (t: string) => (WEAK_TRAITS as readonly string[]).includes(t);
       <p class="lead">圣经里有名字的人有三千多位，大多只在家谱或名单里出现一次。这里收录了 {PEOPLE.length} 位有事迹、看得出性格的人物，每人写下中英文名、名字的意思、性格和一句话故事。点品格就能找到有这种品格的人，也可以拿来给孩子挑一个圣经名字。</p>
       <nav class="jump" aria-label="跳到">
         <a href="#finder">按品格找人物</a>
+        <a href="#list">人物列表</a>
         <a href="#naming">起名小提示</a>
-        {ERA_LIST.map((e) => <a href={`#${e.id}`}>{e.title}</a>)}
       </nav>
     </div>
   </header>
 
   <div class="wrap ppl">
-    <section class="jesus">
-      <p class="j-label">所有美好品格最完全的榜样</p>
-      <h2>{JESUS.zh}<span>{JESUS.en}</span></h2>
+    <details class="jesus">
+      <summary>
+        <span class="j-label">所有美好品格最完全的榜样</span>
+        <span class="j-name">{JESUS.zh}<span>{JESUS.en}</span></span>
+      </summary>
       <p class="j-mean">{JESUS.meaning}</p>
       <p>{JESUS.story}</p>
       <p class="refs">{JESUS.refs.map((r) => <a href={refLink(r)}>{pretty(r)}</a>)}</p>
-    </section>
+    </details>
 
     <section class="finder" id="finder">
       <h2>按品格找人物</h2>
@@ -66,42 +68,57 @@ const isWeak = (t: string) => (WEAK_TRAITS as readonly string[]).includes(t);
           <option value="f">常用英文名 · 女孩</option>
         </select>
       </div>
-      <dl class="tl">
-        {Object.entries(TRAIT_HINT).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-      </dl>
+      <details class="tl-box">
+        <summary>豁达、洒脱这些词是什么意思？</summary>
+        <dl class="tl">
+          {Object.entries(TRAIT_HINT).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      </details>
       <p class="status" id="status" aria-live="polite"></p>
       <button type="button" class="btn ghost small" id="reset" hidden>清除筛选</button>
     </section>
 
+    <div class="tabs" id="tabs" role="tablist" aria-label="按时代看">
+      {ERA_LIST.map((e, i) => (
+        <button type="button" role="tab" class="tab" data-era={e.id} aria-selected={i === 0 ? 'true' : 'false'}>
+          {e.title}<small>{people.filter((p) => p.era === e.id).length}</small>
+        </button>
+      ))}
+      <button type="button" role="tab" class="tab" data-era="all" aria-selected="false">全部<small>{people.length}</small></button>
+    </div>
+
     <div class="list" id="list">
-      {ERA_LIST.map((e) => (
+      {ERA_LIST.map((e, ei) => (
         <>
-          <h2 class="era" id={e.id}>{e.title}<small>{e.span}</small></h2>
+          <p class="era" data-era={e.id} hidden={ei !== 0}><b>{e.title}</b>{e.span}</p>
           {people.filter((p) => p.era === e.id).map((p) => (
-            <article
+            <details
               class:list={['card', { warn: p.warn }]}
+              data-era={e.id}
               data-traits={p.traits.join(' ')}
               data-sex={p.name ? p.sex : ''}
               data-text={`${p.zh} ${p.en} ${p.meaning} ${p.story} ${p.traits.join(' ')}`.toLowerCase()}
+              hidden={ei !== 0}
             >
-              <header>
-                <h3>{p.zh}</h3>
-                <span class="en">{p.en}</span>
-                {p.name && <span class="badge">{p.sex === 'f' ? '女孩名' : p.sex === 'g' ? '常用英文名' : '男孩名'}</span>}
-                {p.warn && <span class="badge w">鉴戒</span>}
-                <span class="score" hidden></span>
-              </header>
-              {p.meaning && <p class="mean">名字的意思：{p.meaning}</p>}
-              {p.traits.length > 0 && (
-                <p class="tr">{p.traits.map((t) => <span class:list={['t', { weak: isWeak(t) }]}>{t}</span>)}</p>
-              )}
-              <p class="story">{p.story}</p>
-              <details class="key">
-                <summary>关键经文</summary>
+              <summary>
+                <span class="top">
+                  <span class="nm">{p.zh}</span>
+                  <span class="en">{p.en}</span>
+                  {p.name && <span class="badge">{p.sex === 'f' ? '女孩名' : p.sex === 'g' ? '英文名' : '男孩名'}</span>}
+                  {p.warn && <span class="badge w">鉴戒</span>}
+                  <span class="score" hidden></span>
+                </span>
+                {p.traits.length > 0 && (
+                  <span class="tr">{p.traits.map((t) => <span class:list={['t', { weak: isWeak(t) }]}>{t}</span>)}</span>
+                )}
+              </summary>
+              <div class="body">
+                {p.meaning && <p class="mean">名字的意思：{p.meaning}</p>}
+                <p class="story">{p.story}</p>
                 <blockquote>{p.key.zh}<cite><a href={p.key.href}>{p.key.ref}</a></cite></blockquote>
-              </details>
-              <p class="refs">{p.refs.map((r) => <a href={refLink(r)}>{pretty(r)}</a>)}</p>
-            </article>
+                <p class="refs"><span>经文</span>{p.refs.map((r) => <a href={refLink(r)}>{pretty(r)}</a>)}</p>
+              </div>
+            </details>
           ))}
         </>
       ))}
@@ -112,7 +129,7 @@ const isWeak = (t: string) => (WEAK_TRAITS as readonly string[]).includes(t);
       <h2>想从圣经里起一个名字？</h2>
       <ol>
         <li><b>先想品格，再找人物。</b>在上面点你盼望孩子有的品格（可以多选），排在前面的人物同时有好几样。也可以只看“常用英文名”，一共 {nameCount} 位。</li>
-        <li><b>读完整的故事。</b>名字好听不等于人物是榜样，有些人既有信心也有大失败（比如参孙、所罗门）。点“关键经文”和出处，读一读原文。</li>
+        <li><b>读完整的故事。</b>名字好听不等于人物是榜样，有些人既有信心也有大失败（比如参孙、所罗门）。点开人物，读一读关键经文和出处。</li>
         <li><b>看名字本身的意思。</b>很多希伯来名字本身就是一句信仰告白，例如约书亚（耶和华是拯救）、撒母耳（神听了祷告）、约拿单（耶和华所赐）。</li>
         <li><b>看英文的读法和拼写。</b>同一个人物常有不同拼法（Jonathan / Johnathan，Elijah / Elias），也可以留意它在中文名、英文名里叫起来顺不顺口。</li>
         <li><b>名字只是开始。</b>最好的祝福，是孩子将来自己认识这些人物背后的神。</li>
@@ -126,12 +143,16 @@ const isWeak = (t: string) => (WEAK_TRAITS as readonly string[]).includes(t);
   .ppl { margin-top: 24px; max-width: 860px; }
   .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   .jump a { font-size: 0.85rem; padding: 5px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--text); }
-  .jesus { padding: 22px 24px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
-  .jesus h2 { font-family: var(--serif); margin: 4px 0 0; font-size: 1.6rem; }
-  .jesus h2 span { font-family: inherit; font-size: 0.95rem; color: var(--muted); font-style: italic; margin-left: 10px; font-weight: 400; }
+  .jesus { padding: 14px 18px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+  .jesus summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 2px; position: relative; padding-right: 24px; }
+  .jesus summary::-webkit-details-marker, .card summary::-webkit-details-marker { display: none; }
+  .jesus summary::after, .card summary::after { content: ''; position: absolute; right: 2px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+  .jesus[open] summary::after, .card[open] summary::after { transform: translateY(-30%) rotate(225deg); }
+  .j-name { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; }
+  .j-name span { font-size: 0.9rem; color: var(--muted); font-style: italic; margin-left: 8px; font-weight: 400; }
   .jesus p { line-height: 1.85; margin: 8px 0 0; }
-  .j-label { font-size: 0.82rem; color: var(--accent); font-weight: 600; margin: 0 !important; }
-  .j-mean { color: var(--muted); font-size: 0.92rem; margin-top: 2px !important; }
+  .j-label { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+  .j-mean { color: var(--muted); font-size: 0.92rem; }
 
   .finder { margin-top: 28px; padding: 20px 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); scroll-margin-top: 70px; }
   .finder h2 { margin: 0; font-size: 1.3rem; }
@@ -148,7 +169,9 @@ const isWeak = (t: string) => (WEAK_TRAITS as readonly string[]).includes(t);
   .row input, .row select { font: inherit; font-size: 16px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg, var(--surface)); color: var(--text); }
   .row input { flex: 1 1 220px; min-width: 0; }
   .row select { flex: 0 1 auto; }
-  .tl { margin: 14px 0 0; display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+  .tl-box { margin-top: 12px; }
+  .tl-box summary { cursor: pointer; font-size: 0.88rem; color: var(--muted); }
+  .tl { margin: 8px 0 0; display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
   .tl div { display: flex; gap: 8px; }
   .tl dt { font-weight: 600; color: var(--text); min-width: 2.5em; }
   .tl dd { margin: 0; }
@@ -156,28 +179,37 @@ const isWeak = (t: string) => (WEAK_TRAITS as readonly string[]).includes(t);
   .status:empty { display: none; }
   #reset { margin-top: 8px; }
 
-  .list { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
-  .era { margin: 22px 0 2px; font-size: 1.35rem; scroll-margin-top: 70px; }
-  .era small { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
-  .card { padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .tabs { position: sticky; top: 64px; z-index: 5; display: flex; gap: 6px; overflow-x: auto; margin: 24px -16px 0; padding: 10px 16px; background: color-mix(in srgb, var(--bg, #faf8f5) 92%, transparent); backdrop-filter: blur(8px); scrollbar-width: none; scroll-margin-top: 0; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; font: inherit; font-size: 0.9rem; cursor: pointer; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); display: inline-flex; align-items: baseline; gap: 4px; }
+  .tab small { font-size: 0.72rem; color: var(--muted); }
+  .tab[aria-selected='true'] { background: var(--text); border-color: var(--text); color: var(--surface); }
+  .tab[aria-selected='true'] small { color: var(--surface); opacity: .8; }
+  .tabs.off .tab { opacity: .45; }
+  .list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; scroll-margin-top: 60px; }
+  .era { margin: 14px 0 2px; font-size: 0.85rem; color: var(--muted); }
+  .era b { font-size: 1.1rem; color: var(--text); margin-right: 8px; }
+  .card { border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
   .card.warn { background: var(--surface-2); }
-  .card header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-  .card h3 { margin: 0; font-family: var(--serif); font-size: 1.25rem; }
-  .en { color: var(--muted); font-style: italic; }
-  .badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .card summary { cursor: pointer; list-style: none; position: relative; padding: 11px 36px 11px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .card summary::after { right: 16px; }
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+  .nm { font-family: var(--serif); font-size: 1.12rem; font-weight: 700; }
+  .en { color: var(--muted); font-style: italic; font-size: 0.9rem; }
+  .badge { font-size: 0.7rem; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
   .badge.w { background: var(--line); color: var(--muted); }
-  .score { margin-left: auto; font-size: 0.78rem; color: var(--accent); font-weight: 600; }
-  .mean { margin: 6px 0 0; font-size: 0.88rem; color: var(--muted); }
-  .tr { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
-  .t { font-size: 0.8rem; padding: 2px 9px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+  .score { margin-left: auto; font-size: 0.76rem; color: var(--accent); font-weight: 600; }
+  .tr { display: flex; flex-wrap: wrap; gap: 4px; }
+  .t { font-size: 0.74rem; padding: 1px 7px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); }
   .t.weak { background: var(--surface-2); color: var(--muted); border: 1px dashed var(--line); }
   .t.hit { background: var(--accent); color: #fff; }
-  .story { margin: 10px 0 0; line-height: 1.85; }
-  .key { margin-top: 8px; }
-  .key summary { cursor: pointer; font-size: 0.88rem; color: var(--accent); }
-  .key blockquote { margin: 8px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 10px 10px 0; font-family: var(--serif); line-height: 1.85; }
-  .key cite { display: block; font-style: normal; font-family: var(--sans, inherit); font-size: 0.82rem; margin-top: 4px; }
+  .body { padding: 0 14px 14px; border-top: 1px dashed var(--line); }
+  .mean { margin: 10px 0 0; font-size: 0.88rem; color: var(--muted); }
+  .story { margin: 8px 0 0; line-height: 1.85; }
+  .body blockquote { margin: 10px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 10px 10px 0; font-family: var(--serif); line-height: 1.85; }
+  .body cite { display: block; font-style: normal; font-family: var(--sans, inherit); font-size: 0.82rem; margin-top: 4px; }
   .refs { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 0 0; font-size: 0.85rem; }
+  .refs span { color: var(--muted); }
   .refs a { text-decoration: none; }
   .empty { color: var(--muted); text-align: center; padding: 24px; }
 
@@ -186,21 +218,24 @@ const isWeak = (t: string) => (WEAK_TRAITS as readonly string[]).includes(t);
   .naming li { line-height: 1.85; margin: 8px 0; }
   .note { font-size: 0.85rem; color: var(--muted); line-height: 1.7; margin: 12px 0 0; }
   @media (max-width: 640px) {
+    .tabs { top: 60px; }
     .finder, .naming, .jesus { padding: 18px 16px; }
-    .card { padding: 14px 14px; }
   }
 </style>
 
 <script>
   const list = document.getElementById('list')!;
-  const cards = [...list.querySelectorAll<HTMLElement>('.card')];
+  const cards = [...list.querySelectorAll<HTMLDetailsElement>('.card')];
   const eras = [...list.querySelectorAll<HTMLElement>('.era')];
+  const tabsBox = document.getElementById('tabs')!;
+  const tabs = [...tabsBox.querySelectorAll<HTMLButtonElement>('.tab')];
   const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
   const q = document.getElementById('q') as HTMLInputElement;
   const nm = document.getElementById('nm') as HTMLSelectElement;
   const status = document.getElementById('status')!;
   const empty = document.getElementById('empty')!;
   const reset = document.getElementById('reset')!;
+  let era = tabs[0].dataset.era!;
 
   function apply() {
     const sel = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.t!);
@@ -211,10 +246,13 @@ const isWeak = (t: string) => (WEAK_TRAITS as readonly string[]).includes(t);
     cards.forEach((c, i) => {
       const traits = (c.dataset.traits || '').split(' ').filter(Boolean);
       const score = sel.filter((t) => traits.includes(t)).length;
-      const okT = sel.length === 0 || score > 0;
-      const okQ = words.every((w) => c.dataset.text!.includes(w));
-      const okS = !sex || c.dataset.sex === sex || (c.dataset.sex === 'g' && !!sex);
-      const ok = okT && okQ && okS;
+      let ok: boolean;
+      if (active) {
+        const okT = sel.length === 0 || score > 0;
+        const okQ = words.every((w) => c.dataset.text!.includes(w));
+        const okS = !sex || c.dataset.sex === sex || c.dataset.sex === 'g';
+        ok = okT && okQ && okS;
+      } else ok = era === 'all' || c.dataset.era === era;
       c.hidden = !ok;
       if (ok) shown++;
       c.style.order = active ? String((sel.length - score) * 1000 + i) : '';
@@ -223,12 +261,29 @@ const isWeak = (t: string) => (WEAK_TRAITS as readonly string[]).includes(t);
       sc.textContent = `符合 ${score}/${sel.length}`;
       c.querySelectorAll<HTMLElement>('.t').forEach((t) => t.classList.toggle('hit', sel.includes(t.textContent!)));
     });
-    eras.forEach((e) => (e.hidden = active));
+    eras.forEach((e) => (e.hidden = active || !(era === 'all' || e.dataset.era === era)));
+    tabsBox.classList.toggle('off', active);
     empty.hidden = shown > 0;
-    status.textContent = active ? `找到 ${shown} 位人物${sel.length > 1 ? '，符合得越多越靠前' : ''}` : '';
+    status.textContent = active ? `在全部 ${cards.length} 位里找到 ${shown} 位${sel.length > 1 ? '，符合得越多越靠前' : ''}` : '';
     reset.hidden = !active;
   }
 
+  const toList = () => {
+    const top = list.getBoundingClientRect().top;
+    if (top < 0 || top > innerHeight) tabsBox.scrollIntoView({ block: 'start' });
+  };
+  tabs.forEach((t) =>
+    t.addEventListener('click', () => {
+      era = t.dataset.era!;
+      tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+      // 点时代页签时，清掉筛选，回到按时代看
+      chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+      q.value = '';
+      nm.value = '';
+      apply();
+      toList();
+    }),
+  );
   chips.forEach((c) =>
     c.addEventListener('click', () => {
       c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
