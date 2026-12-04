@@ -1,0 +1,26 @@
+---
+// 一段经文：和合本（自动取）+ 可选英文（NLT），出处可点进 /bible/ 读上下文
+import { quote } from '../bible/quote';
+import { NLT } from '../nlt';
+interface Props { r: string; note?: string }
+const { r, note } = Astro.props;
+const q = quote(r);
+const en = NLT[r];
+---
+<blockquote class="scr">
+  <p class="zh">{q.zh}</p>
+  {en && <p class="en">{en} <span class="tag">(NLT)</span></p>}
+  <cite><a href={q.href}>{q.ref}</a></cite>
+  {note && <p class="note">{note}</p>}
+</blockquote>
+
+<style>
+  .scr { margin: 0; padding: 14px 18px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 12px 12px 0; }
+  .scr p { margin: 0; }
+  .zh { font-family: var(--serif); font-size: 1.05rem; line-height: 1.85; }
+  .en { color: var(--muted); font-size: 0.93rem; line-height: 1.7; margin-top: 6px !important; }
+  cite { display: block; margin-top: 8px; font-style: normal; font-size: 0.88rem; }
+  cite a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .ver { color: var(--muted); }
+  .note { margin-top: 8px !important; font-size: 0.92rem; color: var(--muted); line-height: 1.7; }
+</style>

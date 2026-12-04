@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { PUBLIC_CATEGORIES as CATEGORIES } from '../consts';
 import { getPosts } from '../lib';
 import { BOOKS } from '../bible/books';
+import { recaps } from '../group-recaps';
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getPosts();
@@ -20,6 +21,8 @@ export const GET: APIRoute = async ({ site }) => {
     ...BOOKS.map((b) => ({ loc: u(`/bible/${b.slug}/`), priority: '0.5' })),
     ...BOOKS.flatMap((b) => Array.from({ length: b.chapters }, (_, i) => ({ loc: u(`/bible/${b.slug}/${i + 1}/`), priority: '0.4' }))),
     { loc: u('/group/'), priority: '0.7' },
+    ...recaps.map((r) => ({ loc: u(`/group/${r.slug}/`), priority: '0.6' })),
+    { loc: u('/hymns/'), priority: '0.7' },
     { loc: u('/posts/'), lastmod: latest, priority: '0.8' },
     { loc: u('/about/'), priority: '0.5' },
     { loc: u('/captions/'), priority: '0.5' },

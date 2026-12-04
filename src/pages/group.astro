@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Verse from '../components/Verse.astro';
 import { GROUP, meetings, nextMeeting, previewMeeting, chapterNum, fmtDate, torontoToday } from '../group';
+import { recaps } from '../group-recaps';
 
 const today = torontoToday();
 const next = nextMeeting(today)!;
@@ -42,6 +43,7 @@ const past = meetings.filter((m) => m.date < today);
         <a href="#week">本周预告</a>
         <a href="#passage">经文</a>
         <a href="#questions">讨论问题</a>
+        {recaps.length > 0 && <a href="#recaps">讨论整理</a>}
         <a href="#roster">带领排班</a>
       </nav>
     </div>
@@ -101,6 +103,22 @@ const past = meetings.filter((m) => m.date < today);
       <section class="section" id="questions">
         <div class="section-head"><div><h2>讨论问题</h2><p>可以先自己想一想，聚会时挑一两个分享。没有标准答案。</p></div></div>
         <ol class="qs">{week.questions.map((q) => <li>{q}</li>)}</ol>
+      </section>
+    )}
+
+    {recaps.length > 0 && (
+      <section class="section" id="recaps">
+        <div class="section-head"><div><h2>讨论整理</h2><p>聚会后整理的默想、经文和分享，中英经文对照。</p></div></div>
+        <div class="recaps">
+          {[...recaps].reverse().map((r) => (
+            <a class="recap-card" href={`/group/${r.slug}/`}>
+              <span class="rc-date">{fmtDate(r.date)} · {r.chapter}</span>
+              <strong>{r.title}</strong>
+              <span class="rc-sum">{r.summary}</span>
+              <span class="rc-more">阅读整理 →</span>
+            </a>
+          ))}
+        </div>
       </section>
     )}
 
@@ -210,6 +228,13 @@ const past = meetings.filter((m) => m.date < today);
   .qs { display: grid; gap: 12px; padding-left: 1.4em; margin: 0; }
   .qs li { padding: 14px 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); line-height: 1.8; }
   .qs li::marker { color: var(--accent); font-weight: 700; }
+  .recaps { display: grid; gap: 12px; }
+  .recap-card { display: grid; gap: 6px; padding: 18px 20px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--text); box-shadow: var(--shadow); }
+  .recap-card:hover { border-color: var(--accent); }
+  .rc-date { font-size: 0.85rem; color: var(--muted); }
+  .recap-card strong { font-family: var(--serif); font-size: 1.2rem; }
+  .rc-sum { color: var(--muted); line-height: 1.75; font-size: 0.95rem; }
+  .rc-more { color: var(--accent); font-weight: 600; font-size: 0.92rem; }
   .flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: f; }
   .flow li { padding: 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); counter-increment: f; }
   .flow li::before { content: counter(f); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; margin-bottom: 8px; }

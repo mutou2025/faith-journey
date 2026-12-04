@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Scripture from '../components/Scripture.astro';
+import NltNotice from '../components/NltNotice.astro';
+import { hymns } from '../hymns';
+---
+<Base
+  title="喜爱的诗歌"
+  description="我喜欢的诗歌：简介、为什么喜欢，以及和诗歌相关的经文（和合本 / NLT）。"
+  keywords={['诗歌', '赞美诗', '我知谁掌管明天', '我不知明日将如何', 'I Know Who Holds Tomorrow']}
+>
+  <header class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Hymns</span>
+      <h1>喜爱的诗歌</h1>
+      <p class="lead">一首诗歌，常常比一篇讲道更容易留在心里。这里记下我喜欢的诗歌，和它们背后的经文。</p>
+    </div>
+  </header>
+
+  <div class="wrap hymns">
+    {hymns.map((h) => (
+      <article id={h.slug}>
+        {h.favorite && <span class="fav">我最喜欢的一首</span>}
+        <h2>《{h.zh}》</h2>
+        <p class="en-title">{h.en}</p>
+        {h.zhAlt && <p class="meta">{h.zhAlt}</p>}
+        <p class="meta">词曲：{h.author} · {h.year} 年</p>
+
+        <h3>关于这首歌</h3>
+        {h.intro.map((t) => <p class="txt">{t}</p>)}
+
+        <h3>为什么喜欢</h3>
+        {h.why.map((t) => <p class="txt">{t}</p>)}
+
+        <h3>相关经文</h3>
+        <div class="verses">{h.refs.map((x) => <Scripture r={x.r} note={x.note} />)}</div>
+
+        <h3>听这首歌</h3>
+        <ul class="links">{h.links.map((l) => <li><a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a></li>)}</ul>
+        <p class="copy">{h.copyright}</p>
+      </article>
+    ))}
+    <NltNotice />
+  </div>
+</Base>
+
+<style>
+  .hymns { margin-top: 28px; max-width: 760px; }
+  article { scroll-margin-top: 80px; padding: 24px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .fav { display: inline-block; font-size: 0.8rem; font-weight: 600; color: #fff; background: var(--accent); border-radius: 999px; padding: 3px 12px; }
+  h2 { font-family: var(--serif); font-size: 1.8rem; margin: 12px 0 2px; }
+  .en-title { margin: 0; color: var(--muted); font-style: italic; }
+  .meta { margin: 6px 0 0; font-size: 0.9rem; color: var(--muted); }
+  h3 { font-size: 1.08rem; margin: 28px 0 8px; }
+  .txt { line-height: 1.9; margin: 8px 0; }
+  .verses { display: grid; gap: 12px; }
+  .links { padding-left: 1.2em; margin: 0; line-height: 2; }
+  .links a { color: var(--accent); }
+  .copy { margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--surface-2); font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+  @media (max-width: 640px) { article { padding: 20px 16px; } }
+</style>
