@@ -524,3 +524,30 @@ export const COMPARE: [string, string, string][] = [
   ['人数', '三段，每段 14 代', '包括耶稣共 76 人，最后归到“神”'],
   ['想让读者看见', '耶稣是亚伯拉罕的后裔、大卫的子孙，是犹太人等候的王', '耶稣是全人类的救主，是“末后的亚当”'],
 ];
+
+/** 族谱树：主线人物旁边的配偶（下一代的母亲）和兄弟姐妹、马太省略的世代 */
+export interface TreeSide { name: string; ref: string; note?: string; luke?: boolean }
+export interface TreeExtra {
+  /** 妻子 / 下一代的母亲；to 是她儿子（卡片里有她的故事） */
+  spouse?: TreeSide & { to?: string };
+  sibs?: TreeSide[];
+  /** 这一代之后马太省略的人 */
+  skipped?: { names: string; ref: string };
+  badge?: { text: string; ref: string };
+}
+export const TREE: Record<string, TreeExtra> = {
+  亚伯拉罕: { spouse: { name: '撒拉', ref: '创21:1-3' } },
+  以撒: { spouse: { name: '利百加', ref: '创25:21-26' }, sibs: [{ name: '以实玛利', note: '夏甲所生', ref: '创16:15' }] },
+  雅各: { spouse: { name: '利亚', ref: '创29:31-35' }, sibs: [{ name: '以扫', note: '双胞胎哥哥', ref: '创25:24-26' }] },
+  犹大: { spouse: { name: '她玛', ref: '创38', to: '法勒斯' }, sibs: [{ name: '十一个兄弟', note: '流便、利未、约瑟、便雅悯等', ref: '创35:22-26' }] },
+  法勒斯: { sibs: [{ name: '谢拉', note: '双胞胎', ref: '创38:27-30' }] },
+  拿顺: { sibs: [{ name: '以利沙巴', note: '嫁给亚伦', ref: '出6:23' }] },
+  撒门: { spouse: { name: '喇合', ref: '书2', to: '波阿斯' } },
+  波阿斯: { spouse: { name: '路得', ref: '得4:13', to: '俄备得' } },
+  大卫王: { spouse: { name: '乌利亚的妻子', note: '拔示巴', ref: '撒下12:24', to: '所罗门' }, sibs: [{ name: '以利押等哥哥', note: '耶西的儿子', ref: '撒上16:6-11' }] },
+  所罗门: { sibs: [{ name: '拿单', note: '路加的家谱走这一支', ref: '代上3:5', luke: true }] },
+  约兰: { skipped: { names: '亚哈谢 · 约阿施 · 亚玛谢', ref: '王下8:25-26' } },
+  约西亚: { skipped: { names: '约雅敬', ref: '王下23:34' } },
+  撒拉铁: { badge: { text: '路加的那一支在这里会合', ref: '路3:27' } },
+  约瑟: { spouse: { name: '马利亚', ref: '太1:16', to: '耶稣' }, badge: { text: '路加记作“希里的儿子”', ref: '路3:23' } },
+};

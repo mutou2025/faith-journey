@@ -1,0 +1,178 @@
+---
+// 族谱树：马太福音 1 章的主线，从亚伯拉罕往下到耶稣；旁边标出母亲、兄弟、马太省略的世代，以及路加那一支（拿单）的分出与会合
+import GenIcon from './GenIcon.astro';
+import { SECTIONS, TREE, VERDICT_LABEL, type Verdict } from '../genealogy';
+import { parseRef, refHref } from '../bible/ref';
+
+const link = (ref: string) => {
+  const r = parseRef(ref);
+  if (!r) throw new Error(`无法解析经文出处：${ref}`);
+  return refHref(r);
+};
+
+type Row =
+  | { kind: 'band'; no: number; title: string; span: string }
+  | { kind: 'person'; name: string; icon?: string; id: string; n: number; verdict?: Verdict; small?: boolean; last?: boolean; luke?: boolean }
+  | { kind: 'skip'; names: string; ref: string; luke?: boolean };
+
+// 名字 → 人物卡片 id
+const idOf = new Map<string, string>();
+SECTIONS.forEach((s) => {
+  s.people.forEach((p, i) => idOf.set(p.name, `p-${s.id}-${i}`));
+  (s.after ?? []).forEach((p, i) => idOf.set(p.name, `p-${s.id}-a${i}`));
+});
+
+const rows: Row[] = [];
+let inLuke = false; // 所罗门 → 撒拉铁 之间，路加那一支（拿单）在旁边平行
+SECTIONS.forEach((s) => {
+  rows.push({ kind: 'band', no: s.no, title: s.title, span: s.span });
+  let n = 0;
+  const add = (name: string, icon: string | undefined, id: string, verdict?: Verdict, small = false) => {
+    n++;
+    if (name === '所罗门') inLuke = true;
+    if (name === '撒拉铁') inLuke = false;
+    rows.push({ kind: 'person', name, icon, id, n, verdict, small, luke: inLuke, last: name === '耶稣' });
+    const sk = TREE[name]?.skipped;
+    if (sk) rows.push({ kind: 'skip', names: sk.names, ref: sk.ref, luke: inLuke });
+  };
+  s.people.forEach((p) => add(p.name, p.icon, idOf.get(p.name)!, p.verdict));
+  s.namesOnly?.names.forEach((name) => add(name, undefined, `p-${s.id}-names`, undefined, true));
+  (s.after ?? []).forEach((p) => add(p.name, p.icon, idOf.get(p.name)!));
+});
+---
+<div class="tree">
+  <a class="t-up" href="#luke">
+    <span class="t-up-line" aria-hidden="true"></span>
+    <span>路加继续往上写：他拉 … 挪亚 … 亚当 → 神</span>
+  </a>
+  <ol class="t-list">
+    {rows.map((r) => {
+      if (r.kind === 'band') {
+        return (
+          <li class="t-band"><span class="t-band-no">第{'一二三'[r.no - 1]}段 · 14 代</span><span class="t-band-t">{r.title}</span><span class="t-band-s">{r.span}</span></li>
+        );
+      }
+      if (r.kind === 'skip') {
+        return (
+          <li class:list={['t-row', 't-skip', { lk: r.luke }]}>
+            <span class="t-dot ghost" aria-hidden="true"></span>
+            <a class="t-ghost" href={link(r.ref)}>马太省略：{r.names}</a>
+          </li>
+        );
+      }
+      const x = r.small ? undefined : TREE[r.name];
+      return (
+        <li class:list={['t-row', { small: r.small, last: r.last, lk: r.luke }]}>
+          <a class="t-main" href={`#${r.id}`}>
+            {r.small ? (
+              <span class="t-dot" aria-hidden="true"></span>
+            ) : (
+              <span class="t-ic"><GenIcon name={r.icon!} size={r.last ? 34 : 26} /></span>
+            )}
+            <span class="t-name">{r.name}</span>
+            {r.verdict && <i class:list={['v', r.verdict]} title={VERDICT_LABEL[r.verdict]}></i>}
+          </a>
+          {(x?.spouse || x?.sibs || x?.badge) && <span class="t-side">
+          {x?.spouse && (
+            <a class="t-chip wife" href={x.spouse.to ? `#${idOf.get(x.spouse.to)}` : link(x.spouse.ref)} title={x.spouse.note}>
+              <span class="t-link" aria-hidden="true">═</span>{x.spouse.name}{x.spouse.note && <small>{x.spouse.note}</small>}
+            </a>
+          )}
+          {x?.sibs?.map((b) => (
+            <a class:list={['t-chip', 'sib', { luke: b.luke }]} href={b.luke ? '#luke' : link(b.ref)}>
+              <span class="t-link" aria-hidden="true">{b.luke ? '↘' : '┄'}</span>{b.name}{b.note && <small>{b.note}</small>}
+            </a>
+          ))}
+          {x?.badge && <a class="t-chip luke" href={link(x.badge.ref)}><span class="t-link" aria-hidden="true">↙</span>{x.badge.text}</a>}
+          </span>}
+        </li>
+      );
+    })}
+  </ol>
+  <p class="t-legend">
+    <span><i class="lg main"></i>马太记下的主线</span>
+    <span><i class="lg wife"></i>母亲（═ 表示夫妻）</span>
+    <span><i class="lg sib"></i>兄弟姐妹</span>
+    <span><i class="lg luke"></i>路加的那一支</span>
+    <span><i class="lg ghost"></i>马太省略的世代</span>
+  </p>
+</div>
+
+<style>
+  .tree {
+    --trunk: 21px;
+    padding: 16px 14px 14px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  .t-up { display: flex; align-items: center; gap: 10px; color: var(--accent-2); text-decoration: none; font-size: 0.84rem; padding-left: calc(var(--trunk) - 2px); }
+  .t-up-line { width: 0; height: 26px; border-left: 3px dashed var(--accent-2); }
+  .t-list { list-style: none; margin: 0; padding: 0; position: relative; }
+
+  .t-band {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+    margin: 6px 0; padding: 8px 12px 8px calc(var(--trunk) * 2 + 8px);
+    border-radius: 12px; background: var(--accent-soft); position: relative;
+  }
+  .t-band::before { content: ''; position: absolute; left: calc(var(--trunk) - 1.5px); top: -6px; bottom: -6px; border-left: 3px solid var(--accent); }
+  .t-band-no { font-size: 0.74rem; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; }
+  .t-band-t { font-weight: 700; }
+  .t-band-s { font-size: 0.82rem; color: var(--muted); }
+
+  .t-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 6px; padding: 3px 0; min-height: 46px; }
+  .t-side { display: flex; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+  /* 主干 */
+  .t-row::before { content: ''; position: absolute; left: calc(var(--trunk) - 1.5px); top: 0; bottom: 0; border-left: 3px solid var(--accent); }
+  .t-row.last::before { bottom: 50%; }
+  /* 路加那一支在右边平行 */
+  .t-row.lk::after { content: ''; position: absolute; right: 2px; top: 0; bottom: 0; border-right: 3px dashed var(--accent-2); opacity: 0.7; }
+  .t-row.lk { padding-right: 14px; }
+
+  .t-main { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); border-radius: 999px; padding-right: 8px; }
+  .t-ic { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--accent); }
+  .t-name { font-weight: 700; font-size: 1rem; white-space: nowrap; }
+  .t-main:hover .t-name { color: var(--accent); }
+  .t-main:hover .t-ic { background: var(--accent-soft); }
+  .v { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: -2px; }
+  .v.good { background: #16a34a; }
+  .v.bad { background: #dc2626; }
+  .v.mixed { background: linear-gradient(90deg, #16a34a 50%, #dc2626 50%); }
+  .v.repent { background: linear-gradient(90deg, #dc2626 50%, #16a34a 50%); }
+
+  .t-row.small { min-height: 30px; }
+  .t-dot { flex: none; width: 42px; display: grid; place-items: center; }
+  .t-dot::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); }
+  .t-row.small .t-name { font-weight: 600; font-size: 0.93rem; }
+  .t-row.last .t-ic { width: 54px; height: 54px; margin-left: -6px; background: var(--accent-soft); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent); }
+  .t-row.last .t-name { font-size: 1.2rem; color: var(--accent); }
+  .t-row.last { margin-top: 6px; }
+
+  .t-chip { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-size: 0.84rem; line-height: 1.4; padding: 3px 10px 3px 8px; border-radius: 999px; text-decoration: none; max-width: 100%; }
+  .t-chip small { font-size: 0.72rem; opacity: 0.8; margin-left: 2px; }
+  .t-link { font-weight: 700; }
+  .t-chip.wife { color: var(--c-reflections); background: var(--c-reflections-bg); font-weight: 600; }
+  .t-chip.sib { color: var(--muted); background: var(--surface-2); }
+  .t-chip.luke { color: var(--accent-2); background: color-mix(in srgb, var(--accent-2) 12%, transparent); font-weight: 600; }
+  .t-chip:hover { filter: brightness(0.96); text-decoration: underline; }
+
+  .t-skip { min-height: 30px; }
+  .t-skip::before { border-left-style: dashed; }
+  .t-dot.ghost::before { border-style: dashed; border-color: var(--muted); width: 12px; height: 12px; border-width: 2px; }
+  .t-ghost { font-size: 0.82rem; color: var(--muted); font-style: italic; text-decoration: none; }
+  .t-ghost:hover { text-decoration: underline; }
+
+  .t-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); }
+  .t-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .lg { display: inline-block; width: 18px; height: 10px; border-radius: 5px; }
+  .lg.main { background: var(--accent); height: 4px; }
+  .lg.wife { background: var(--c-reflections-bg); border: 1px solid var(--c-reflections); }
+  .lg.sib { background: var(--surface-2); border: 1px solid var(--line); }
+  .lg.luke { height: 0; border-top: 3px dashed var(--accent-2); border-radius: 0; }
+  .lg.ghost { height: 0; border-top: 2px dashed var(--muted); border-radius: 0; }
+
+  @media (min-width: 720px) {
+    .tree { padding: 20px 24px; }
+  }
+</style>

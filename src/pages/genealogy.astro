@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import GenIcon from '../components/GenIcon.astro';
+import FamilyTree from '../components/FamilyTree.astro';
 import { SECTIONS, VERDICT_LABEL, WOMEN, TIPS, BEFORE_ABRAHAM, COMPARE, type Person } from '../genealogy';
 import { parseRef, refHref } from '../bible/ref';
 import { CUV } from '../bible/data';
@@ -62,6 +63,7 @@ const order = SECTIONS.map((s) => ({
       </figure>
 
       <nav class="jump" aria-label="跳到">
+        <a href="#tree">族谱树</a>
         <a href="#frame">先记大框架</a>
         {SECTIONS.map((s) => <a href={`#${s.id}`}>第{'一二三'[s.no - 1]}段</a>)}
         <a href="#women">五位女性</a>
@@ -72,6 +74,11 @@ const order = SECTIONS.map((s) => ({
   </header>
 
   <div class="wrap gen">
+    <section class="section" id="tree">
+      <div class="section-head"><div><h2>族谱树</h2><p>从亚伯拉罕一代一代往下到耶稣。粗线是马太记下的主线，旁边灰色的是兄弟，粉色的是母亲。点主线上的人，会跳到下面他的故事。</p></div></div>
+      <FamilyTree />
+    </section>
+
     <section class="section" id="frame">
       <div class="section-head"><div><h2>先记住大框架</h2><p>马太自己把家谱分成三段，每段十四代（太 1:17）。先记住三个关键词和四个转折点，名字就有了挂的地方。</p></div></div>
       <ol class="frame">
@@ -116,7 +123,7 @@ const order = SECTIONS.map((s) => ({
         <ol class="line" start="1">
           {[...s.people].map((p: Person, pi) => (
             <li class="node">
-              <details class="p" data-p>
+              <details class="p" data-p id={`p-${s.id}-${pi}`}>
                 <summary>
                   <span class="p-icon"><GenIcon name={p.icon} size={40} /></span>
                   <span class="p-main">
@@ -147,7 +154,7 @@ const order = SECTIONS.map((s) => ({
           ))}
           {s.namesOnly && (
             <li class="node">
-              <div class="p p-quiet">
+              <div class="p p-quiet" id={`p-${s.id}-names`}>
                 <span class="p-icon"><GenIcon name="name" size={40} /></span>
                 <div class="p-main">
                   <span class="p-name"><span class="p-n">{s.people.length + 1}–{s.people.length + s.namesOnly.names.length}</span>只留下名字的九个人</span>
@@ -160,7 +167,7 @@ const order = SECTIONS.map((s) => ({
           )}
           {(s.after ?? []).map((p, ai) => (
             <li class:list={['node', { jesus: p.name === '耶稣' }]}>
-              <details class="p" data-p open={p.name === '耶稣' ? true : undefined}>
+              <details class="p" data-p id={`p-${s.id}-a${ai}`} open={p.name === '耶稣' ? true : undefined}>
                 <summary>
                   <span class="p-icon"><GenIcon name={p.icon} size={40} /></span>
                   <span class="p-main">
@@ -300,6 +307,14 @@ const order = SECTIONS.map((s) => ({
 </Base>
 
 <script>
+  // 从族谱树跳到人物卡片时自动展开
+  const openTarget = () => {
+    const el = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (el instanceof HTMLDetailsElement) el.open = true;
+  };
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
+
   // 全部展开 / 收起
   const btn = document.getElementById('openAll');
   const ps = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-p]'));
@@ -383,7 +398,7 @@ const order = SECTIONS.map((s) => ({
 
 <style>
   .gen { margin-top: 32px; }
-  section[id] { scroll-margin-top: 80px; }
+  section[id], .p[id] { scroll-margin-top: 80px; }
   .section-head { display: block; }
   .muted { color: var(--muted); }
 
