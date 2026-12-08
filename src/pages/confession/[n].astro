@@ -64,9 +64,9 @@ const prevDone = prevCh && notes.some((x) => x.n === prevCh.n);
         {note.excerptNote && <p class="small-note">{note.excerptNote}</p>}
       </section>
     )}
-    {!note.excerpt && note.overview && (
-      <section class="section" id="text">
-        <div class="section-head"><div><h2>本章内容</h2><p>按英文原版逐段用自己的话整理，不是书中原文；上标数字对应下面的脚注经文。</p></div></div>
+    {note.overview && (
+      <section class="section" id={note.excerpt ? 'overview' : 'text'}>
+        <div class="section-head"><div><h2>{note.excerpt ? '全章内容（按英文原版整理）' : '本章内容'}</h2><p>按英文原版逐段用自己的话整理，不是书中原文；上标数字对应下面的脚注经文。</p></div></div>
         <div class="excerpt overview">
           {note.overview.map((para) => (
             <p>{para.map((s) => (<>{s.text}{s.fn && <sup><a href={`#fn${s.fn}`}>{s.fn}</a></sup>}</>))}</p>
