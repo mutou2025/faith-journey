@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import { books } from '../../books';
+---
+<Base title="读书笔记" description="读属灵书籍时用自己的话整理的要点、相关经文和反思问题。">
+  <header class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Books</span>
+      <h1>读书笔记</h1>
+      <p class="lead">读属灵书籍时整理的要点、相关经文和反思问题，都是用自己的话写的。</p>
+    </div>
+  </header>
+  <div class="wrap list">
+    {books.map((b) => (
+      <a class="card" href={`/books/${b.slug}/`}>
+        <h2>《{b.zh}》</h2>
+        <p class="en">{b.en} · {b.author}</p>
+        <p class="one">{b.oneLine}</p>
+      </a>
+    ))}
+  </div>
+</Base>
+<style>
+  .list { margin-top: 28px; max-width: 760px; display: grid; gap: 16px; }
+  .card { display: block; padding: 22px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); color: inherit; text-decoration: none; }
+  .card:hover { border-color: var(--accent); }
+  h2 { font-family: var(--serif); font-size: 1.5rem; margin: 0; }
+  .en { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+  .one { margin: 12px 0 0; line-height: 1.8; }
+</style>

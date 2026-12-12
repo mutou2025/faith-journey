@@ -24,6 +24,8 @@ export const GET: APIRoute = async ({ site }) => {
     ...recaps.map((r) => ({ loc: u(`/group/${r.slug}/`), priority: '0.6' })),
     { loc: u('/hymns/'), priority: '0.7' },
     { loc: u('/people/'), priority: '0.8' },
+    { loc: u('/books/'), priority: '0.6' },
+    { loc: u('/books/purpose/'), priority: '0.7' },
     { loc: u('/posts/'), lastmod: latest, priority: '0.8' },
     { loc: u('/about/'), priority: '0.5' },
     { loc: u('/captions/'), priority: '0.5' },
