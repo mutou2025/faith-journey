@@ -46,7 +46,7 @@ export const chapters: { n: number; zh: string; en: string; confirmed?: boolean 
   { n: 14, zh: '教会的纪律', en: 'Discipline in the Church', confirmed: true },
   { n: 15, zh: '事奉与领导', en: 'Ministry and Leadership' },
   { n: 16, zh: '教会的秩序与合一', en: 'Church Order and Unity' },
-  { n: 17, zh: '门徒生活', en: 'Discipleship and the Christian Life' },
+  { n: 17, zh: '门徒训练与门徒生活', en: 'Discipleship and the Christian Life', confirmed: true },
   { n: 18, zh: '基督徒的灵性操练', en: 'Christian Spirituality' },
   { n: 19, zh: '家庭、单身与婚姻', en: 'Family, Singleness, and Marriage' },
   { n: 20, zh: '诚实与不起誓', en: 'Truth and the Avoidance of Oaths' },
